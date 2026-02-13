@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مسابقة ثقافية</title>
+<link rel="icon" type="image/png" href="Capture_d_écran__88_-removebg-preview.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo',sans-serif;background:#050b18;color:#3eeb0e;overflow:hidden;}
+body::before{content:"";position:fixed;inset:0;background:url(pngtree-simple-technology-blue-background-design-display-boardbackground-materialinnovationtechnologybackground-image_72625.jpg), transparent 70%;animation:bg 0s infinite alternate; z-index:-1;}
+@keyframes bg{to{transform:translateY(-40px)}}
+.hidden{display:none}
+.container{max-width:1200px;margin:auto;padding:30px;}
+h1,h2,h3{text-align:center;color:#00ffcc}
+
+/* أزرار */
+button{padding:14px 26px;font-size:18px;font-weight:900;border:none;border-radius:14px;cursor:pointer;margin:6px;}
+.primary{background:linear-gradient(135deg,#ffd700,#ffae00)}
+.secondary{background:#fff;color:#000}
+.danger{background:#ff0033;color:#fff}
+
+/* الفئات */
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+.cat{padding:55px;font-size:38px;border-radius:25px;background:rgba(255,255,255,.12);text-align:center;cursor:pointer}
+
+/* الأسئلة */
+.questions div{padding:16px;margin:10px 0;background:rgba(255,255,255,.12);border-radius:14px;font-size:20px;cursor:pointer;}
+.done{background:#00ffcc;color:#000}
+
+/* إضافة شريط تمرير للأسئلة */
+#questionsList {
+  max-height: 70vh;  /* الحد الأقصى للارتفاع */
+  overflow-y: auto;  /* شريط التمرير العمودي */
+  padding-right: 10px;
+}
+#questionsList::-webkit-scrollbar {
+  width: 10px;
+}
+#questionsList::-webkit-scrollbar-thumb {
+  background: #00ffcc;
+  border-radius: 10px;
+}
+#questionsList::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.05);
+  border-radius: 10px;
+}
+
+/* العداد */
+.timer-box{width:90%;margin:30px auto}
+.timer-bar{width:100%;height:26px;background:rgba(255,255,255,.3);border-radius:20px;overflow:hidden}
+.timer-fill{height:100%;width:100%;background:linear-gradient(90deg,#00ffcc,#ffd700,#ff0033);transition:width 1s linear}
+.timer-text{text-align:center;font-size:64px;font-weight:900;margin-top:15px;color:#ffd700}
+
+/* تحكم */
+.controls{display:flex;flex-direction:column;align-items:center;gap:10px}
+
+/* جواب */
+#answerBox{margin-top:20px;padding:25px;background:#ffd700;color:#000;border-radius:20px;font-size:28px;display:none}
+
+/* الردود */
+.responses-section{margin-bottom:30px;}
+#responsesList{max-height:60vh;overflow-y:auto;padding-right:10px}
+.response{background:rgba(255,255,255,.12);padding:16px;border-radius:16px;margin-bottom:12px}
+.correct{border-right:5px solid #00ff88}
+.wrong{border-right:5px solid #ff4444;opacity:.85}
+.responses-controls{display:flex;gap:10px;margin-bottom:15px}
+select{flex:1;padding:10px;border-radius:10px;border:none;font-size:16px}
+
+/* نسخة الهاتف */
+.mobile{max-width:420px;margin:40px auto;padding:30px;background:rgba(255,255,255,.15);border-radius:30px}
+.mobile input,.mobile textarea{width:100%;padding:15px;margin:10px 0;border-radius:15px;border:none;font-size:18px}
+:root{
+  --logo-size: 180px; /* تحكم بالحجم هنا */
+}
+
+.top-right-header{
+  position:fixed;
+  top:0;
+  right:0;
+  height:100px;
+  padding:8px 20px;
+  background:#ffffff00;
+  display:flex;
+  align-items:center;
+  z-index:9999;
+}
+
+.logo-box{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.logo-box img{
+  height:var(--logo-size);
+  width:auto;
+  object-fit:contain;
+}
+
+.logo-text{
+  text-align:right;
+  line-height:1.1;
+}
+
+.logo-text .title{
+  font-size:18px;
+  font-weight:700;
+  color:#000;
+}
+
+.logo-text .subtitle{
+  font-size:14px;
+  border-top:2px solid #000;
+  display:inline-block;
+  padding-top:2px;
+}
+
+/* الهاتف */
+@media (max-width:600px){
+  :root{
+    --logo-size: 60px;
+  }
+  .logo-text .title{ font-size:15px; }
+  .logo-text .subtitle{ font-size:12px; }
+}
+</style>
+</head>
+<body onclick="goFull()">
+
+<div id="tvApp" class="container">
+<header class="top-right-header">
+  <div class="logo-box">
+    <img src="Capture_d_écran__88_-removebg-preview.png" alt="شعار">
+    <div class="logo-text">
+      <span class="title"> </span>
+      <span class="subtitle"></span>
+    </div>
+  </div>
+</header>
+
+<h1>🎥 مسابقة ثقافية</h1>
+
+<!-- الفئات -->
+<div id="pageCategories">
+  <div class="categories">
+    <div class="cat" onclick="openCategory(0)">🧠 المجال الثقافي</div>
+    <div class="cat" onclick="openCategory(1)">⚽ المجال الرياضي</div>
+    <div class="cat" onclick="openCategory(2)">📚 المجال التاريخي</div>
+    <div class="cat" onclick="openCategory(3)">🕌 المجال الديني</div>
+  </div>
+
+  <div style="text-align:center;margin-top:25px">
+    <button class="primary" onclick="openResponses()">📨 ردود المشاركين</button>
+    <button class="secondary" onclick="toggleQR()">📱 QR المشاركة</button>
+  </div>
+
+  <div id="qrBox" class="hidden" style="text-align:center;margin-top:20px">
+    <div id="qrcode"></div>
+  </div>
+</div>
+
+<!-- صفحة الأسئلة -->
+<div id="pageQuestions" class="hidden">
+  <h2 id="catTitle"></h2>
+  <div id="questionsList" class="questions"></div>
+  <button class="secondary" onclick="show('pageCategories')">⬅ رجوع</button>
+</div>
+
+<!-- صفحة السؤال -->
+<div id="pageQuestion" class="hidden">
+  <h2 id="questionText"></h2>
+
+  <div class="timer-box" onclick="togglePause()">
+    <div class="timer-bar"><div id="timerFill" class="timer-fill"></div></div>
+    <div id="timerText" class="timer-text">30</div>
+  </div>
+
+  <div class="controls">
+    <div>
+      <button class="primary" onclick="startTimer(10)">10 ⏱</button>
+      <button class="primary" onclick="startTimer(15)">15 ⏱</button>
+      <button class="danger" onclick="stopTimer()">⏹</button>
+    </div>
+    <div>
+      <button class="secondary" onclick="showAnswer()">إظهار الجواب</button>
+      <button class="primary" onclick="nextQuestion()">⏭ التالي</button>
+      <button class="secondary" onclick="backToQuestions()">⬅ الأسئلة</button>
+    </div>
+    <div>
+       <button class="primary" onclick="openResponses()">📨 ردود المشاركين</button>
+    </div>
+  </div>
+
+  <div id="answerBox"></div>
+</div>
+
+<!-- الردود -->
+<div id="pageResponses" class="hidden">
+  <h2>📨 ردود المشاركين</h2>
+  <div id="responsesList"></div>
+  <button class="secondary" onclick="show('pageCategories')">⬅ رجوع</button>
+</div>
+
+</div>
+
+<!-- نسخة الهاتف -->
+<div id="mobileApp" class="mobile hidden">
+  <h2 style="text-align:center;color:#ffd700">📱 المشاركة</h2>
+  <input id="team" placeholder="اسم الفريق">
+  <textarea id="answerMobile" placeholder="الجواب"></textarea>
+  <button class="primary" onclick="sendAnswer()">🚀 إرسال</button>
+  <p id="ok" style="text-align:center;color:#00ffcc;display:none">✅ تم الإرسال</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+function goFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen();}
+function show(id){document.querySelectorAll('#tvApp > div').forEach(d=>d.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+
+/* البيانات - 20 سؤال لكل مجال */
+const data = [
+  {name:"🧠 المجال الثقافي", questions:[
+    {q:"ما هي عاصمة المغرب؟", a:"الرباط", done:false},
+    {q:"كم عدد القارات؟", a:"7", done:false},
+    {q:"ما هو أطول نهر؟", a:"النيل", done:false},
+    {q:"من كتب ألف ليلة وليلة؟", a:"مجموعة مؤلفين", done:false},
+    {q:"ما لغة البرازيل الرسمية؟", a:"البرتغالية", done:false},
+    {q:"من مؤلف الحرب والسلم؟", a:"ليو تولستوي", done:false},
+    {q:"أين تقع هضبة التبت؟", a:"الصين", done:false},
+    {q:"أكبر دولة من حيث المساحة؟", a:"روسيا", done:false},
+    {q:"من اكتشف أمريكا؟", a:"كريستوفر كولومبوس", done:false},
+    {q:"أكبر صحراء؟", a:"الصحراء الكبرى", done:false},
+    {q:"أطول جسر؟", a:"جسر دانيانغ-كونشان", done:false},
+    {q:"من رسام الموناليزا؟", a:"ليوناردو دافنشي", done:false},
+    {q:"أكبر محيط؟", a:"المحيط الهادئ", done:false},
+    {q:"أصغر قارة؟", a:"أستراليا", done:false},
+    {q:"من كتب هاملت؟", a:"ويليام شكسبير", done:false},
+    {q:"عاصمة اليابان؟", a:"طوكيو", done:false},
+    {q:"أطول برج؟", a:"برج خليفة", done:false},
+    {q:"أكبر جزيرة؟", a:"غرينلاند", done:false},
+    {q:"لغة إيران الرسمية؟", a:"الفارسية", done:false},
+    {q:"أعلى جبل؟", a:"إيفرست", done:false}
+  ]},
+  {name:"⚽ المجال الرياضي", questions:[
+    {q:"من فاز بكأس العالم 2022؟", a:"الأرجنتين", done:false},
+    {q:"عدد لاعبي الفريق؟", a:"11", done:false},
+    {q:"الهداف التاريخي لدوري الأبطال؟", a:"كريستيانو رونالدو", done:false},
+    {q:"أين أقيمت أول أولمبياد حديثة؟", a:"أثينا، اليونان", done:false},
+    {q:"مدة المباراة في كرة القدم؟", a:"90 دقيقة", done:false},
+    {q:"عدد مرات فوز برشلونة بدوري الأبطال؟", a:"5", done:false},
+    {q:"من فاز بكأس أمم أوروبا 2020؟", a:"إيطاليا", done:false},
+    {q:"أسرع عداء؟", a:"أوسين بولت", done:false},
+    {q:"رياضة الخماسي الحديث؟", a:"ركوب الخيل، السباحة، المبارزة، الجري، الرماية", done:false},
+    {q:"من فاز بكأس العالم لكرة السلة 2019؟", a:"إسبانيا", done:false},
+    {q:"عدد أشواط كرة السلة؟", a:"4", done:false},
+    {q:"أفضل لاعب كرة سلة؟", a:"مايكل جوردان", done:false},
+    {q:"عدد لاعبي التنس الفردي؟", a:"2", done:false},
+    {q:"عدد مرات فوز البرازيل بكأس العالم؟", a:"5", done:false},
+    {q:"من فاز بكأس العالم 2018؟", a:"فرنسا", done:false},
+    {q:"عدد لاعبي كرة اليد؟", a:"7", done:false},
+    {q:"مدة مباراة كرة اليد؟", a:"60 دقيقة", done:false},
+    {q:"من فاز بكأس العالم 1998؟", a:"فرنسا", done:false},
+    {q:"عدد مرات فوز ريال مدريد بدوري الأبطال؟", a:"14", done:false},
+    {q:"رياضة السباحة الأولمبية؟", a:"سباحة حرة، صدر، ظهر، فراشة، تتابع", done:false}
+  ]},
+  {name:"📚 المجال التاريخي", questions:[
+    {q:"سنة معركة وادي المخازن؟", a:"1578", done:false},
+    {q:"أول خليفة في الإسلام؟", a:"أبو بكر الصديق", done:false},
+    {q:"الثورة الفرنسية؟", a:"ثورة ضد الملكية في فرنسا عام 1789", done:false},
+    {q:"تأسست جامعة الأزهر؟", a:"970 ميلادي", done:false},
+    {q:"فاتح القسطنطينية؟", a:"محمد الفاتح", done:false},
+    {q:"الحرب العالمية الأولى؟", a:"1914", done:false},
+    {q:"الحرب العالمية الثانية؟", a:"1945", done:false},
+    {q:"مؤسس الإمبراطورية المغولية؟", a:"جنكيز خان", done:false},
+    {q:"اكتشاف أمريكا؟", a:"1492", done:false},
+    {q:"القائد العسكري لهزيمة نابليون؟", a:"دوق ويلينغتون", done:false},
+    {q:"استقلال المغرب؟", a:"1956", done:false},
+    {q:"موحد المملكة السعودية؟", a:"عبد العزيز آل سعود", done:false},
+    {q:"تأسست الدولة العباسية؟", a:"750 ميلادي", done:false},
+    {q:"قائد الثورة الأمريكية؟", a:"جورج واشنطن", done:false},
+    {q:"بناء سور الصين العظيم؟", a:"القرن السابع قبل الميلاد", done:false},
+    {q:"ملك مصر عهد الفراعنة؟", a:"توت عنخ آمون", done:false},
+    {q:"تأسست روما؟", a:"753 قبل الميلاد", done:false},
+    {q:"قائد معركة حطين؟", a:"صلاح الدين الأيوبي", done:false},
+    {q:"معركة عين جالوت؟", a:"1260", done:false},
+    {q:"بداية الحرب الباردة؟", a:"1947", done:false}
+  ]},
+  {name:"🕌 المجال الديني", questions:[
+    {q:"أركان الإسلام؟", a:"5", done:false},
+    {q:"كم مرة حج الرسول ﷺ؟", a:"1", done:false},
+    {q:"كلمة التوحيد؟", a:"لا إله إلا الله محمد رسول الله", done:false},
+    {q:"أول شهيدة في الإسلام؟", a:"سُمية بنت خياط", done:false},
+    {q:"على من أنزلت سورة الكوثر؟", a:"النبي محمد ﷺ", done:false},
+    {q:"مؤذن الرسول؟", a:"بلال بن رباح", done:false},
+    {q:"عدد أبناء الرسول ﷺ؟", a:"7", done:false},
+    {q:"الصيام لغة؟", a:"الامساك", done:false},
+    {q:"آخر سورة نزلت؟", a:"سورة الناس", done:false},
+    {q:"أول سورة نزلت؟", a:"المطففين", done:false},
+    {q:"ركعات صلاة الفجر؟", a:"2", done:false},
+    {q:"ركعات صلاة المغرب؟", a:"3", done:false},
+    {q:"ركعات صلاة العشاء؟", a:"4", done:false},
+    {q:"ركعات صلاة الظهر؟", a:"4", done:false},
+    {q:"ركعات صلاة العصر؟", a:"4", done:false},
+    {q:"أول قبلة؟", a:"القدس", done:false},
+    {q:"شهر رمضان؟", a:"شهر الصوم", done:false},
+    {q:"ليلة القدر؟", a:"ليلة خير من ألف شهر", done:false},
+    {q:"أبو هريرة؟", a:"أبو هريرة", done:false},
+    {q:"عدد الصلوات المفروضة؟", a:"5", done:false}
+  ]}
+];
+
+/* المتغيرات العامة */
+let c=0,q=0,timer,paused=false,timeLeft=30,total=30;
+let beep=new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
+
+/* فتح الفئة */
+function openCategory(i){c=i;catTitle.textContent=data[i].name;renderQuestions();show('pageQuestions');}
+function renderQuestions(){
+ questionsList.innerHTML="";
+ data[c].questions.forEach((x,i)=>{
+  let d=document.createElement('div');
+  d.textContent=x.q+(x.done?" ✔":"");
+  if(x.done)d.classList.add("done");
+  d.onclick=()=>openQuestion(i);
+  questionsList.appendChild(d);
+ });
+}
+
+/* فتح السؤال */
+function openQuestion(i){q=i;questionText.textContent=data[c].questions[q].q;answerBox.style.display="none";startTimer(10);show('pageQuestion');}
+
+/* المؤقت */
+function startTimer(s){clearInterval(timer);total=s;timeLeft=s;paused=false;updateTimer();timer=setInterval(()=>{if(paused)return;timeLeft--;beep.currentTime=0;beep.play();updateTimer();if(timeLeft<=0) stopTimer();},1000);}
+function updateTimer(){timerFill.style.width=(timeLeft/total*100)+"%";timerText.textContent=timeLeft;}
+function togglePause(){paused=!paused;}
+function stopTimer(){clearInterval(timer);}
+
+/* التحكم بالجواب */
+function showAnswer(){let qq=data[c].questions[q];qq.done=true;answerBox.textContent=qq.a;answerBox.style.display="block";}
+function nextQuestion(){data[c].questions[q].done=true;if(q+1<data[c].questions.length) openQuestion(q+1);}
+function backToQuestions(){stopTimer();show('pageQuestions');renderQuestions();}
+
+/* الردود */
+function timeAgo(ts){const d=Math.floor((Date.now()-ts)/1000);if(d<60)return `منذ ${d} ثانية`;if(d<3600)return `منذ ${Math.floor(d/60)} دقيقة`;if(d<86400)return `منذ ${Math.floor(d/3600)} ساعة`;return `منذ ${Math.floor(d/86400)} يوم`;}
+function cleanOldResponses(){ let r=JSON.parse(localStorage.getItem("responses")||"[]"); const now=Date.now(); r=r.filter(x=>now - x.time <= 120000); localStorage.setItem("responses",JSON.stringify(r));}
+function openResponses(){cleanOldResponses();renderAllResponses();show('pageResponses');}
+function renderAllResponses(){
+ let r=JSON.parse(localStorage.getItem("responses")||"[]");
+ responsesList.innerHTML="";
+ for(let i=0;i<data.length;i++){
+  responsesList.innerHTML+=`<div class="responses-section"><h3>📌 ${data[i].name}</h3></div>`;
+  let fr=r.filter(x=>x.c==i);
+  fr.forEach(x=>{responsesList.innerHTML+=`<div class="response ${x.correct?'correct':'wrong'}">👥 ${x.team}<br>✍️ ${x.answer}<br>⏱ ${timeAgo(x.time)}<br>🕒 ${new Date(x.time).toLocaleString('ar-MA',{dateStyle:'short',timeStyle:'medium'})}</div>`;});
+ }
+}
+
+/* الهاتف */
+if(location.hash==="#mobile"){tvApp.classList.add("hidden");mobileApp.classList.remove("hidden");}
+function sendAnswer(){
+ let t=team.value.trim(); let a=answerMobile.value.trim();
+ if(!t||!a)return alert("أكمل الحقول");
+ let correct=a===data[c].questions[q].a;
+ let r=JSON.parse(localStorage.getItem("responses")||"[]");
+ r.push({team:t,answer:a,q:q,c:c,time:Date.now(),correct});
+ localStorage.setItem("responses",JSON.stringify(r));
+ ok.style.display="block"; answerMobile.value="";
+}
+
+/* QR */
+let qr=false;
+function toggleQR(){qrBox.classList.toggle("hidden");if(!qr){new QRCode(qrcode,{text:location.href.split("#")[0]+"#mobile",width:180,height:150});qr=true;}}
+
+/* كيبورد */
+document.addEventListener("keydown",e=>{if(e.code==="Space")togglePause();if(e.code==="ArrowRight")nextQuestion();if(e.code==="ArrowLeft")backToQuestions();});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📱 مشاركة المسابقة</title>
+<link rel="icon" type="Capture_d_écran__88_-removebg-preview.png" href="Capture_d_écran__88_-removebg-preview.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+<style>
+body {
+  background:url(pngtree-simple-technology-blue-background-design-display-boardbackground-materialinnovationtechnologybackground-image_72625.jpg);
+  margin:0;
+  font-family:'Cairo',sans-serif;
+  color:#030bf6;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.mobile {
+  width:100%;
+  max-width:420px;
+  padding:30px;
+  background:rgba(3, 168, 250, 0.811);
+  border-radius:30px;
+  text-align:center;
+}
+.mobile input, .mobile textarea, .mobile select {
+  width:100%;
+  padding:15px;
+  margin:10px 0;
+  border-radius:15px;
+  border:none;
+  font-size:18px;
+}
+button {
+  padding:14px 36px;
+  font-size:18px;
+  font-weight:700;
+  border:none;
+  border-radius:14px;
+  cursor:pointer;
+  margin:6px;
+}
+.primary { background:linear-gradient(135deg,#005eff,#005eff) }
+#ok { color:#00ffcc; display:none; margin-top:10px; font-weight:900; }
+:root{
+  --logo-size: 200px; /* 👈 تحكم بالحجم هنا */
+}
+
+.top-right-header{
+  position:fixed;
+  top:0;
+  right:0;
+  height:120px;
+  padding:10px 20px;
+  background:#ffffff00;
+  display:flex;
+  align-items:center;
+  z-index:9999;
+}
+
+.logo-box{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.logo-box img{
+  height:var(--logo-size);
+  width:auto;
+  object-fit:contain;
+}
+
+.logo-text{
+  text-align:right;
+  line-height:1.1;
+}
+
+.logo-text .title{
+  font-size:18px;
+  font-weight:700;
+  color:#000;
+}
+
+.logo-text .subtitle{
+  font-size:14px;
+  border-top:2px solid #000;
+  display:inline-block;
+  padding-top:2px;
+}
+
+/* الهاتف */
+@media (max-width:600px){
+  :root{
+    --logo-size: 20px;
+  }
+
+  .logo-text .title{
+    font-size:15px;
+  }
+
+  .logo-text .subtitle{
+    font-size:12px;
+  }
+}
+
+</style>
+</head>
+<body>
+ <header class="top-right-header">
+  <div class="logo-box">
+    <img src="Capture_d_écran__88_-removebg-preview.png" alt="شعار">
+    <div class="logo-text">
+      <span class="title"> </span>
+      <span class="subtitle"></span>
+    </div>
+  </div>
+</header>
+
+
+
+><div class="mobile">
+  <h2>📱 المشاركة</h2>
+  <input id="team" placeholder="اسم الفريق">
+  <select id="category">
+    <option value="0">🧠 المجال الثقافي</option>
+    <option value="1">⚽ المجال الرياضي</option>
+    <option value="2">📚 المجال التاريخي</option>
+    <option value="3">🕌 المجال الديني</option>
+  </select>
+  <textarea id="answerMobile" placeholder="الجواب"></textarea>
+  <button class="primary" onclick="sendAnswer()">🚀 إرسال</button>
+  <p id="ok">✅ تم الإرسال</p>
+</div>
+
+<script>
+function sendAnswer(){
+  const team = document.getElementById('team').value.trim();
+  const answer = document.getElementById('answerMobile').value.trim();
+  const category = parseInt(document.getElementById('category').value);
+  if(!team || !answer) return alert("أكمل الحقول");
+
+  const r = JSON.parse(localStorage.getItem("responses")||"[]");
+  r.push({team, answer, c:category, time: Date.now()});
+  localStorage.setItem("responses", JSON.stringify(r));
+
+  document.getElementById('ok').style.display="block";
+  document.getElementById('answerMobile').value="";
+}
+</script>
+
+</body>
+</html>
